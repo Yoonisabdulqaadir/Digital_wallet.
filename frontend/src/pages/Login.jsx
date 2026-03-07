@@ -1,23 +1,156 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Input from '../components/Input';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
+const GOOGLE_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
+
+let googleScriptPromise;
+const loadGoogleScript = () => {
+    if (window.google?.accounts?.id) {
+        return Promise.resolve();
+    }
+
+    if (googleScriptPromise) {
+        return googleScriptPromise;
+    }
+
+    googleScriptPromise = new Promise((resolve, reject) => {
+        const existingScript = document.querySelector(`script[src="${GOOGLE_SCRIPT_SRC}"]`);
+        if (existingScript) {
+            existingScript.addEventListener('load', () => resolve(), { once: true });
+            existingScript.addEventListener('error', () => reject(new Error('Failed to load Google Sign-In script')), { once: true });
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = GOOGLE_SCRIPT_SRC;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Failed to load Google Sign-In script'));
+        document.head.appendChild(script);
+    });
+
+    return googleScriptPromise;
+};
+
+const decodeJwtPayload = (token) => {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const json = atob(padded);
+    const safeJson = decodeURIComponent(
+        Array.from(json)
+            .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, '0')}`)
+            .join('')
+    );
+
+    return JSON.parse(safeJson);
+};
+
+const getRoleHome = (role) => {
+    if (role === 'merchant') return '/merchant/dashboard';
+    if (role === 'admin') return '/admin/dashboard';
+    return '/dashboard';
+};
+
 const Login = () => {
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const googleButtonRef = useRef(null);
+    const { login, loginWithGoogle } = useAuth();
     const { success, error } = useToast();
     const [formData, setFormData] = useState({
         email: '',
         password: '',
         remember: false,
     });
+    const [googleReady, setGoogleReady] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+    const handleGoogleCredential = useCallback(async (response) => {
+        if (!response?.credential) {
+            error('Google sign-in failed. Please try again.');
+            return;
+        }
+
+        setGoogleLoading(true);
+        setErrors({});
+
+        try {
+            const payload = decodeJwtPayload(response.credential);
+            if (!payload?.email) {
+                throw new Error('Unable to read your Google account details');
+            }
+
+            const user = await loginWithGoogle({
+                email: payload.email,
+                name: payload.name,
+                picture: payload.picture,
+            });
+
+            success(`Welcome, ${user.name}!`);
+            navigate(getRoleHome(user.role), { replace: true });
+        } catch (err) {
+            error(err.message || 'Google login failed');
+            setErrors({ form: err.message || 'Google login failed' });
+        } finally {
+            setGoogleLoading(false);
+        }
+    }, [error, loginWithGoogle, navigate, success]);
+
+    useEffect(() => {
+        let active = true;
+
+        const initGoogleSignIn = async () => {
+            if (!googleClientId || !googleButtonRef.current) {
+                setGoogleReady(false);
+                return;
+            }
+
+            try {
+                await loadGoogleScript();
+                if (!active || !window.google?.accounts?.id || !googleButtonRef.current) return;
+
+                window.google.accounts.id.initialize({
+                    client_id: googleClientId,
+                    callback: handleGoogleCredential,
+                    auto_select: false,
+                    cancel_on_tap_outside: true,
+                });
+
+                googleButtonRef.current.innerHTML = '';
+                window.google.accounts.id.renderButton(googleButtonRef.current, {
+                    type: 'standard',
+                    theme: 'outline',
+                    size: 'large',
+                    text: 'continue_with',
+                    shape: 'rectangular',
+                    width: googleButtonRef.current.offsetWidth || 240,
+                });
+                setGoogleReady(true);
+            } catch {
+                if (active) {
+                    setGoogleReady(false);
+                }
+            }
+        };
+
+        initGoogleSignIn();
+
+        return () => {
+            active = false;
+        };
+    }, [googleClientId, handleGoogleCredential]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -38,15 +171,7 @@ const Login = () => {
         try {
             const user = await login(formData.email, formData.password);
             success(`Welcome back, ${user.name}!`);
-
-            // Redirect based on role
-            if (user.role === 'merchant') {
-                navigate('/merchant/dashboard');
-            } else if (user.role === 'admin') {
-                navigate('/admin/dashboard');
-            } else {
-                navigate('/dashboard');
-            }
+            navigate(getRoleHome(user.role), { replace: true });
         } catch (err) {
             error(err.message || 'Login failed');
             setErrors({ form: err.message });
@@ -105,7 +230,7 @@ const Login = () => {
                         <p className="text-gray-600 dark:text-gray-400">Enter your credentials to access your account</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="ux-section">
                         <Input
                             label="Email Address"
                             type="email"
@@ -126,7 +251,7 @@ const Login = () => {
                             error={errors.password}
                         />
 
-                        <div className="flex items-center justify-between">
+                        <div className="ux-actions-between">
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -145,7 +270,8 @@ const Login = () => {
                             type="submit"
                             variant="primary"
                             size="lg"
-                            className="w-full"
+                            className="w-full ux-primary-cta"
+                            emphasis
                             loading={loading}
                         >
                             Sign In
@@ -161,15 +287,22 @@ const Login = () => {
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
-                            <Button variant="secondary" type="button">
-                                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                                    <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                                    <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                                    <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                                    <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                                </svg>
-                                Google
-                            </Button>
+                            <div className="min-h-[40px]">
+                                <div
+                                    ref={googleButtonRef}
+                                    className={`${googleReady ? '' : 'hidden'} ${googleLoading ? 'pointer-events-none opacity-60' : ''}`}
+                                />
+                                {!googleReady && (
+                                    <Button
+                                        variant="secondary"
+                                        type="button"
+                                        className="w-full"
+                                        onClick={() => error('Google Sign-In is not configured. Add VITE_GOOGLE_CLIENT_ID in frontend/.env')}
+                                    >
+                                        Google
+                                    </Button>
+                                )}
+                            </div>
                             <Button variant="secondary" type="button">
                                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
@@ -178,8 +311,8 @@ const Login = () => {
                             </Button>
                         </div>
 
-                        <p className="text-center text-sm text-gray-600 dark:text-gray-400">
-                            Don't have an account?{' '}
+                        <p className="ux-secondary-links">
+                            Don't have an account?
                             <Link to="/signup" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
                                 Sign up
                             </Link>

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, Download, Calendar, ArrowUpRight, ArrowDownLeft, Coffee, Briefcase, ShoppingBag, Home, Car } from 'lucide-react';
+import { Filter, Download, ArrowUpRight, ArrowDownLeft, Coffee, Briefcase, ShoppingBag, Home, Car, Dot } from 'lucide-react';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import Input, { SearchInput } from '../components/Input';
+import { SearchInput } from '../components/Input';
 import { useAuth } from '../context/AuthContext';
 import { mockApi } from '../services/mockData';
 
@@ -66,6 +66,7 @@ const Transactions = () => {
         // Filter by Type
         if (selectedFilter === 'income' && t.type !== 'income') return false;
         if (selectedFilter === 'expense' && t.type !== 'expense') return false;
+        if (selectedFilter === 'pending' && t.status !== 'pending') return false;
 
         // Filter by Search
         if (searchQuery) {
@@ -260,7 +261,7 @@ const Transactions = () => {
                                                 </div>
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <p className="text-sm text-gray-500 dark:text-gray-400">{transaction.category}</p>
-                                                    <span className="text-gray-400">•</span>
+                                                    <Dot className="w-4 h-4 text-gray-400" />
                                                     <p className="text-sm text-gray-500 dark:text-gray-400">{transaction.time || new Date(transaction.date).toLocaleDateString()}</p>
                                                 </div>
                                             </div>

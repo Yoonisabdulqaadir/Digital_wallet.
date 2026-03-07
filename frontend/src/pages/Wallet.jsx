@@ -23,7 +23,7 @@ const Wallet = () => {
         {
             id: 1,
             type: 'visa',
-            number: '4532 •••• •••• 8896',
+            number: '4532 **** **** 8896',
             holder: user?.name || 'John Doe',
             expiry: '12/26',
             color: 'from-gray-900 to-gray-800',
@@ -32,7 +32,7 @@ const Wallet = () => {
         {
             id: 2,
             type: 'mastercard',
-            number: '5399 •••• •••• 4421',
+            number: '5399 **** **** 4421',
             holder: user?.name || 'John Doe',
             expiry: '09/25',
             color: 'from-indigo-600 to-purple-600',
@@ -52,7 +52,7 @@ const Wallet = () => {
         const card = {
             id: Date.now(),
             type: 'visa',
-            number: newCard.number || '4242 •••• •••• 4242',
+            number: newCard.number || '4242 **** **** 4242',
             holder: newCard.holder || user?.name || 'New User',
             expiry: newCard.expiry || '12/28',
             color: 'from-blue-600 to-indigo-600',

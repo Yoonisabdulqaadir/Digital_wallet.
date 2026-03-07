@@ -7,6 +7,7 @@ const Button = ({
     size = 'md',
     icon: Icon,
     iconPosition = 'left',
+    emphasis = false,
     loading = false,
     disabled = false,
     className = '',
@@ -30,11 +31,15 @@ const Button = ({
         lg: 'px-6 py-3 text-lg',
     };
 
+    const emphasisStyles = emphasis
+        ? 'ring-2 ring-indigo-300/70 dark:ring-indigo-500/40 shadow-xl shadow-indigo-500/30'
+        : '';
+
     return (
         <motion.button
-            whileHover={{ scale: disabled || loading ? 1 : 1.02 }}
+            whileHover={{ scale: disabled || loading ? 1 : emphasis ? 1.03 : 1.02 }}
             whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
-            className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+            className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${emphasisStyles} ${className}`}
             onClick={onClick}
             disabled={disabled || loading}
             type={type}

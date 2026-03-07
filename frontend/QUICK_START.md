@@ -5,6 +5,11 @@
 Your Digital Wallet + Payment Gateway System is now running at:
 **http://localhost:5173/**
 
+### Google Login Setup (Required for "Continue with Google")
+1. Copy `.env.example` to `.env` inside `frontend/`
+2. Set `VITE_GOOGLE_CLIENT_ID` with your Google OAuth Web Client ID
+3. Restart the dev server (`npm run dev`)
+
 ## 📍 Navigation Guide
 
 ### 1. Login Page (Default)

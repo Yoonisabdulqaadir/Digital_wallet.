@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Bell, Sun, Moon, LogOut, User, ChevronDown } from 'lucide-react';
+import { Bell, Sun, Moon, LogOut, User, ChevronDown, CircleUserRound } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Topbar = () => {
+    const navigate = useNavigate();
     const { isDark, toggleTheme } = useTheme();
     const { user, logout } = useAuth();
     const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -17,6 +19,13 @@ const Topbar = () => {
     ];
 
     const unreadCount = notifications.filter(n => n.unread).length;
+
+    const handleLogout = async () => {
+        setShowProfileMenu(false);
+        setShowNotifications(false);
+        await logout();
+        navigate('/login', { replace: true });
+    };
 
     return (
         <header className="sticky top-0 z-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
@@ -85,14 +94,22 @@ const Topbar = () => {
                         </AnimatePresence>
                     </div>
 
+                    <button
+                        onClick={handleLogout}
+                        className="inline-flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-800 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    >
+                        <LogOut className="w-4 h-4" />
+                        <span className="hidden md:inline">Logout</span>
+                    </button>
+
                     {/* Profile Menu */}
                     <div className="relative">
                         <button
                             onClick={() => setShowProfileMenu(!showProfileMenu)}
                             className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                         >
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-semibold text-sm">
-                                JD
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white">
+                                <CircleUserRound className="w-5 h-5" />
                             </div>
                             <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         </button>
@@ -115,7 +132,7 @@ const Topbar = () => {
                                             Profile
                                         </button>
                                         <button
-                                            onClick={logout}
+                                            onClick={handleLogout}
                                             className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                                         >
                                             <LogOut className="w-4 h-4" />

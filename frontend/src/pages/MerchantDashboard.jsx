@@ -95,7 +95,7 @@ const MerchantDashboard = () => {
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 font-mono text-sm text-gray-600 dark:text-gray-400">
-                                    {showKeys[apiKey.id] ? apiKey.key : '••••••••••••••••••••••••••••'}
+                                    {showKeys[apiKey.id] ? apiKey.key : '****************************'}
                                     <button
                                         onClick={() => toggleKeyVisibility(apiKey.id)}
                                         className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors"

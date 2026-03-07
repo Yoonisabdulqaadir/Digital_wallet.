@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, Mail, Phone, Camera, Save, Shield, Bell, Globe } from 'lucide-react';
+import { User, Mail, Phone, Camera, Save, Shield, Bell, Globe, Dot, CircleUserRound } from 'lucide-react';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -67,7 +67,7 @@ const Settings = () => {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="ux-section">
             <div>
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
                 <p className="text-gray-600 dark:text-gray-400 mt-2">Manage your account settings and preferences</p>
@@ -98,7 +98,7 @@ const Settings = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-6"
+                    className="ux-section"
                 >
                     <Card className="p-6">
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Profile Information</h2>
@@ -106,8 +106,8 @@ const Settings = () => {
                         {/* Avatar Upload */}
                         <div className="flex items-center gap-6 mb-6">
                             <div className="relative">
-                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-3xl font-bold">
-                                    {user?.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'U'}
+                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white">
+                                    <CircleUserRound className="w-12 h-12" />
                                 </div>
                                 <button className="absolute bottom-0 right-0 p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg transition-colors">
                                     <Camera className="w-4 h-4" />
@@ -156,8 +156,8 @@ const Settings = () => {
                             />
                         </div>
 
-                        <div className="flex justify-end mt-6">
-                            <Button icon={Save} onClick={handleSaveProfile}>
+                        <div className="ux-actions mt-6">
+                            <Button icon={Save} className="ux-primary-cta" emphasis onClick={handleSaveProfile}>
                                 Save Changes
                             </Button>
                         </div>
@@ -170,7 +170,7 @@ const Settings = () => {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-6"
+                    className="ux-section"
                 >
                     <Card className="p-6">
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Change Password</h2>
@@ -193,7 +193,7 @@ const Settings = () => {
                                 value={formData.confirmPassword}
                                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                             />
-                            <Button onClick={handleChangePassword}>Update Password</Button>
+                            <Button className="ux-primary-cta" emphasis onClick={handleChangePassword}>Update Password</Button>
                         </div>
                     </Card>
 
@@ -229,7 +229,11 @@ const Settings = () => {
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{session.location} • {session.time}</p>
+                                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 flex items-center">
+                                            <span>{session.location}</span>
+                                            <Dot className="w-4 h-4 mx-1" />
+                                            <span>{session.time}</span>
+                                        </p>
                                     </div>
                                     {!session.current && (
                                         <Button variant="danger" size="sm">Revoke</Button>
@@ -293,11 +297,8 @@ const Settings = () => {
                                 </label>
                                 <select className="w-full max-w-md px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800">
                                     <option>English (US)</option>
-                                    <option>Spanish</option>
-                                    <option>French</option>
-                                    <option>German</option>
-                                    <option>Chinese</option>
                                 </select>
+                                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">The current interface language is English.</p>
                             </div>
 
                             <div>
@@ -326,8 +327,8 @@ const Settings = () => {
                                 </select>
                             </div>
 
-                            <div className="flex justify-end">
-                                <Button icon={Save} onClick={() => success('Preferences saved!')}>
+                            <div className="ux-actions">
+                                <Button icon={Save} className="ux-primary-cta" emphasis onClick={() => success('Preferences saved!')}>
                                     Save Preferences
                                 </Button>
                             </div>

@@ -100,7 +100,7 @@ const Signup = () => {
                         <p className="text-gray-600 dark:text-gray-400">Join thousands of users managing their wealth</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="ux-section">
                         <Input
                             label="Full Name"
                             icon={User}
@@ -144,14 +144,15 @@ const Signup = () => {
                             type="submit"
                             variant="primary"
                             size="lg"
-                            className="w-full"
+                            className="w-full ux-primary-cta"
+                            emphasis
                             loading={loading}
                         >
                             Sign Up
                         </Button>
 
-                        <p className="text-center text-sm text-gray-600 dark:text-gray-400">
-                            Already have an account?{' '}
+                        <p className="ux-secondary-links">
+                            Already have an account?
                             <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
                                 Log in
                             </Link>

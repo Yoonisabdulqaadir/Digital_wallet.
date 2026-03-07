@@ -369,7 +369,7 @@ const Landing = () => {
                     </div>
 
                     <div className="border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                        <p className="text-sm text-gray-500">© 2024 Yonis Abdulkadir Osman. All rights reserved.</p>
+                        <p className="text-sm text-gray-500">(c) 2024 Yonis Abdulkadir Osman. All rights reserved.</p>
                         <div className="flex gap-6">
                             <a href={`https://${user?.github || 'github.com/Yoonisabdulqaadir'}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="GitHub">
                                 <Github className="w-5 h-5" />

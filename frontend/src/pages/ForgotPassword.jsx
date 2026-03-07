@@ -41,7 +41,7 @@ const ForgotPassword = () => {
                 </div>
 
                 {!sent ? (
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="ux-section">
                         <Input
                             label="Email Address"
                             type="email"
@@ -51,12 +51,12 @@ const ForgotPassword = () => {
                             onChange={(e) => setEmail(e.target.value)}
                             required
                         />
-                        <Button type="submit" size="lg" className="w-full" loading={loading}>
+                        <Button type="submit" size="lg" className="w-full ux-primary-cta" emphasis loading={loading}>
                             Send Reset Link
                         </Button>
                     </form>
                 ) : (
-                    <div className="text-center space-y-6">
+                    <div className="text-center ux-section">
                         <div className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 p-4 rounded-lg">
                             Check your inbox! We've sent a password reset link to <strong>{email}</strong>.
                         </div>
@@ -66,7 +66,7 @@ const ForgotPassword = () => {
                     </div>
                 )}
 
-                <div className="mt-8 text-center">
+                <div className="mt-8 ux-secondary-links">
                     <Link to="/login" className="inline-flex items-center text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                         <ArrowLeft className="w-4 h-4 mr-2" /> Back to Login
                     </Link>

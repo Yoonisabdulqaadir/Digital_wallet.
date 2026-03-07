@@ -192,6 +192,35 @@ html {
   animation: shimmer 1.5s infinite;
 }
 
+/* UX pattern utilities */
+.ux-section {
+  @apply space-y-6;
+}
+
+.ux-group {
+  @apply rounded-xl border border-gray-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/70 p-4 md:p-5;
+}
+
+.ux-group-label {
+  @apply text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400;
+}
+
+.ux-actions {
+  @apply flex flex-wrap items-center justify-end gap-3 pt-2;
+}
+
+.ux-actions-between {
+  @apply flex flex-wrap items-center justify-between gap-3 pt-2;
+}
+
+.ux-secondary-links {
+  @apply flex flex-wrap items-center justify-center gap-3 text-sm text-gray-600 dark:text-gray-400;
+}
+
+.ux-primary-cta {
+  @apply shadow-lg shadow-indigo-500/25;
+}
+
 /* Refined Ripple Animation */
 .ripple {
   position: relative;

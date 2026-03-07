@@ -10,7 +10,6 @@ import {
     Minus,
     ShoppingCart,
     TrendingUp,
-    TrendingDown,
     Coffee,
     Briefcase,
     ShoppingBag,
@@ -106,7 +105,7 @@ const CustomerDashboard = () => {
                             animate={{ opacity: 1, y: 0 }}
                             className="text-5xl font-bold mb-4"
                         >
-                            {showBalance ? `$${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '••••••'}
+                            {showBalance ? `$${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '******'}
                         </motion.p>
                         <div className="flex items-center gap-2">
                             <TrendingUp className="w-4 h-4" />

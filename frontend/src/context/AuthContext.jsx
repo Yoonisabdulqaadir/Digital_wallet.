@@ -44,9 +44,22 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const logout = () => {
-        mockApi.logout();
-        setUser(null);
+    const loginWithGoogle = async (googleProfile) => {
+        try {
+            const userData = await mockApi.loginWithGoogle(googleProfile);
+            setUser(userData);
+            return userData;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    const logout = async () => {
+        try {
+            await mockApi.logout();
+        } finally {
+            setUser(null);
+        }
     };
 
     const updateUserBalance = (newBalance) => {
@@ -70,7 +83,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, loading, updateUserBalance, updateProfile }}>
+        <AuthContext.Provider value={{ user, login, register, loginWithGoogle, logout, loading, updateUserBalance, updateProfile }}>
             {!loading && children}
         </AuthContext.Provider>
     );

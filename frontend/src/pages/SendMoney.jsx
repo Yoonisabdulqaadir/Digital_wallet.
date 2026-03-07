@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronRight, CheckCircle, Smartphone, User, History } from 'lucide-react';
+import { Search, ChevronRight, CheckCircle, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -131,7 +131,7 @@ const SendMoney = () => {
                                             className="w-full flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-left group"
                                         >
                                             <div className={`w-10 h-10 rounded-full ${contact.avatar} flex items-center justify-center text-white font-bold`}>
-                                                {contact.name.charAt(0)}
+                                                <User className="w-5 h-5" />
                                             </div>
                                             <div className="flex-1">
                                                 <p className="font-medium text-gray-900 dark:text-white">{contact.name}</p>

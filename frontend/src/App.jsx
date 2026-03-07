@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -16,6 +16,24 @@ import SendMoney from './pages/SendMoney';
 import ComingSoon from './pages/ComingSoon';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
+
+const getRoleHome = (role) => {
+  if (role === 'merchant') return '/merchant/dashboard';
+  if (role === 'admin') return '/admin/dashboard';
+  return '/dashboard';
+};
+
+const ProtectedRoute = ({ children }) => {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return children;
+};
+
+const GuestRoute = ({ children }) => {
+  const { user } = useAuth();
+  if (user) return <Navigate to={getRoleHome(user.role)} replace />;
+  return children;
+};
 
 // Layout wrapper for authenticated pages
 const DashboardLayout = ({ children, userType = 'customer' }) => {
@@ -40,49 +58,59 @@ function App() {
           <Router>
             <Routes>
               {/* Auth Routes */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
+              <Route path="/signup" element={<GuestRoute><Signup /></GuestRoute>} />
+              <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
 
               {/* Customer Routes */}
               <Route
                 path="/dashboard"
                 element={
-                  <DashboardLayout userType="customer">
-                    <CustomerDashboard />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="customer">
+                      <CustomerDashboard />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
               <Route
                 path="/wallet"
                 element={
-                  <DashboardLayout userType="customer">
-                    <Wallet />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="customer">
+                      <Wallet />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
               <Route
                 path="/send"
                 element={
-                  <DashboardLayout userType="customer">
-                    <SendMoney />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="customer">
+                      <SendMoney />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
               <Route
                 path="/transactions"
                 element={
-                  <DashboardLayout userType="customer">
-                    <Transactions />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="customer">
+                      <Transactions />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
               <Route
                 path="/settings"
                 element={
-                  <DashboardLayout userType="customer">
-                    <Settings />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="customer">
+                      <Settings />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
 
@@ -90,29 +118,33 @@ function App() {
               <Route
                 path="/merchant/dashboard"
                 element={
-                  <DashboardLayout userType="merchant">
-                    <MerchantDashboard />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="merchant">
+                      <MerchantDashboard />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
-              <Route path="/merchant/revenue" element={<DashboardLayout userType="merchant"><ComingSoon /></DashboardLayout>} />
-              <Route path="/merchant/api-keys" element={<DashboardLayout userType="merchant"><ComingSoon /></DashboardLayout>} />
-              <Route path="/merchant/payments" element={<DashboardLayout userType="merchant"><Transactions /></DashboardLayout>} />
-              <Route path="/merchant/settings" element={<DashboardLayout userType="merchant"><Settings /></DashboardLayout>} />
+              <Route path="/merchant/revenue" element={<ProtectedRoute><DashboardLayout userType="merchant"><ComingSoon /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/merchant/api-keys" element={<ProtectedRoute><DashboardLayout userType="merchant"><ComingSoon /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/merchant/payments" element={<ProtectedRoute><DashboardLayout userType="merchant"><Transactions /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/merchant/settings" element={<ProtectedRoute><DashboardLayout userType="merchant"><Settings /></DashboardLayout></ProtectedRoute>} />
 
               {/* Admin Routes */}
               <Route
                 path="/admin/dashboard"
                 element={
-                  <DashboardLayout userType="admin">
-                    <AdminDashboard />
-                  </DashboardLayout>
+                  <ProtectedRoute>
+                    <DashboardLayout userType="admin">
+                      <AdminDashboard />
+                    </DashboardLayout>
+                  </ProtectedRoute>
                 }
               />
-              <Route path="/admin/users" element={<DashboardLayout userType="admin"><ComingSoon /></DashboardLayout>} />
-              <Route path="/admin/analytics" element={<DashboardLayout userType="admin"><ComingSoon /></DashboardLayout>} />
-              <Route path="/admin/ledger" element={<DashboardLayout userType="admin"><ComingSoon /></DashboardLayout>} />
-              <Route path="/admin/settings" element={<DashboardLayout userType="admin"><Settings /></DashboardLayout>} />
+              <Route path="/admin/users" element={<ProtectedRoute><DashboardLayout userType="admin"><ComingSoon /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/admin/analytics" element={<ProtectedRoute><DashboardLayout userType="admin"><ComingSoon /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/admin/ledger" element={<ProtectedRoute><DashboardLayout userType="admin"><ComingSoon /></DashboardLayout></ProtectedRoute>} />
+              <Route path="/admin/settings" element={<ProtectedRoute><DashboardLayout userType="admin"><Settings /></DashboardLayout></ProtectedRoute>} />
 
               {/* Default Route */}
               <Route path="/" element={<Landing />} />

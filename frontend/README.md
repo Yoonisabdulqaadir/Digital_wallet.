@@ -137,6 +137,10 @@ A modern, professional digital wallet and payment gateway dashboard built with R
 # Install dependencies
 npm install
 
+# Configure Google login (optional but required for Continue with Google)
+cp .env.example .env
+# then set VITE_GOOGLE_CLIENT_ID in .env
+
 # Run development server
 npm run dev
 
